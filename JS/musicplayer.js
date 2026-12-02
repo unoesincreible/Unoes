@@ -71,6 +71,335 @@ function renderMarquee() {
 }
 
 
+// ALBUM COLORS (warna blob diambil dari cover)
+
+const paletteCache = new Map();
+
+function rgbToHsl(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const d = max - min;
+
+    let h = 0;
+    let s = 0;
+
+    if (d) {
+        s = d / (1 - Math.abs(2 * l - 1));
+
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+
+        h *= 60;
+        if (h < 0) h += 360;
+    }
+
+    return [h, s, l];
+}
+
+function hslCss(h, s, l) {
+    return `hsl(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+}
+
+// warna blob dibuat cukup terang dan jenuh supaya kelihatan di atas background gelap
+function glowColor(sw) {
+    if (sw.l < 0.18) {
+        return hslCss(sw.h, Math.min(sw.s, 0.3), Math.max(sw.l, 0.06));
+    }
+
+    if (sw.s < 0.12) {
+        const l = Math.min(Math.max(sw.l, 0.3), 0.96);
+        return hslCss(sw.h, sw.s, l);
+    }
+
+    const s = Math.min(Math.max(sw.s, 0.55), 0.95);
+    const l = Math.min(Math.max(sw.l, 0.5), 0.78);
+
+    return hslCss(sw.h, s, l);
+}
+
+function buildPalette(data) {
+
+    const buckets = new Map();
+    let total = 0;
+    let sumL = 0;
+
+    for (let i = 0; i < data.length; i += 4) {
+
+        if (data[i + 3] < 125) continue;
+
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+
+        const k = buckets.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+
+        k.n++;
+        k.r += r;
+        k.g += g;
+        k.b += b;
+
+        buckets.set(key, k);
+
+        total++;
+        sumL += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+
+    }
+
+    const swatches = [];
+
+    buckets.forEach(k => {
+
+        const r = k.r / k.n;
+        const g = k.g / k.n;
+        const b = k.b / k.n;
+        const [h, s, l] = rgbToHsl(r, g, b);
+
+        swatches.push({ r, g, b, h, s, l, score: k.n });
+
+    });
+
+    if (!swatches.length) return null;
+
+    swatches.sort((a, b) => b.score - a.score);
+
+    const picked = [];
+
+    for (const minDistance of [60, 40, 20, 0]) {
+
+        for (const sw of swatches) {
+
+            if (picked.length >= 5) break;
+            if (picked.includes(sw)) continue;
+
+            const far = picked.every(
+                p => Math.hypot(p.r - sw.r, p.g - sw.g, p.b - sw.b) >= minDistance
+            );
+
+            if (far) picked.push(sw);
+
+        }
+
+        if (picked.length >= 5) break;
+
+    }
+
+    const count = picked.length;
+
+    while (picked.length < 5) picked.push(picked[picked.length % count]);
+
+    const base = picked[0];
+    const busy = Math.min(1 - base.score / total, 0.8) / 0.8;
+    const meanL = sumL / total;
+
+    return {
+        b1: base.l < 0.18
+    ? hslCss(base.h, Math.min(base.s, 0.3), 0.07)
+    : hslCss(base.h, Math.min(Math.max(base.s, 0.3), 0.85), 0.26),
+        list: picked.map(glowColor),
+        grid: regionColors(data),
+        blur: Math.round(130 - busy * 60),
+        bright: Math.min(Math.max(1.2 - meanL * 0.5, 0.8), 1.15)
+    };
+
+}
+
+function regionColors(data, size = 48, n = 3) {
+
+    const cell = size / n;
+    const out = [];
+
+    for (let gy = 0; gy < n; gy++) {
+        for (let gx = 0; gx < n; gx++) {
+
+            let r = 0, g = 0, b = 0, c = 0;
+
+            for (let y = gy * cell; y < (gy + 1) * cell; y++) {
+                for (let x = gx * cell; x < (gx + 1) * cell; x++) {
+
+                    const i = (y * size + x) * 4;
+
+                    if (data[i + 3] < 125) continue;
+
+                    r += data[i];
+                    g += data[i + 1];
+                    b += data[i + 2];
+                    c++;
+
+                }
+            }
+
+            if (!c) { out.push(null); continue; }
+
+            const [h, s, l] = rgbToHsl(r / c, g / c, b / c);
+
+            out.push(glowColor({ h, s, l }));
+
+        }
+    }
+
+    const fallback = out.find(Boolean);
+
+    return out.map(c => c || fallback);
+
+}
+
+function extractPalette(src) {
+
+    return new Promise(resolve => {
+
+        const img = new Image();
+
+        img.crossOrigin = "anonymous";
+
+        img.onload = () => {
+
+            try {
+
+                const size = 48;
+                const canvas = document.createElement("canvas");
+
+                canvas.width = size;
+                canvas.height = size;
+
+                const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+                ctx.drawImage(img, 0, 0, size, size);
+
+                resolve(buildPalette(ctx.getImageData(0, 0, size, size).data));
+
+            } catch (error) {
+
+                console.error("Palette error:", error);
+                resolve(null);
+
+            }
+
+        };
+
+        img.onerror = () => resolve(null);
+
+        img.src = src;
+
+    });
+
+}
+
+function setBlob(el, a, b, c) {
+
+    el.style.setProperty("--c1", a);
+    el.style.setProperty("--c2", b);
+    el.style.setProperty("--c3", c);
+
+}
+
+const blobEls = [b1, b2, b3, b4, b5, b6, b7, b8, b9, b10].filter(Boolean);
+
+function applyBlobColors(c) {
+
+    if (!c) return;
+
+    const L = c.list || [c.b2, c.b3, c.b4, c.b5, c.b2];
+    const g = c.grid || [L[0], L[1], L[2], L[3], L[0], L[1], L[2], L[3], L[4]];
+
+    const mix = [
+        [g[0], L[0], g[1]],
+        [g[2], L[1], g[5]],
+        [g[6], L[0], g[7]],
+        [g[8], L[2], g[5]],
+        [L[0], g[4], L[1]],
+        [g[4], L[3], g[3]],
+        [L[0], g[1], L[2]],
+        [g[3], L[0], g[6]],
+        [L[1], g[5], L[4]],
+        [L[0], L[2], g[7]]
+    ];
+
+    blobEls.forEach((el, i) => setBlob(el, ...mix[i]));
+
+    musicplayer.style.backgroundColor = c.b1 || musicplayer.style.backgroundColor;
+    musicplayer.style.setProperty("--bgblur", (c.blur || 90) + "px");
+    musicplayer.style.setProperty("--bgbright", c.bright || 1);
+
+}
+
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function randomizeBlobs() {
+
+    const W = musicplayer.clientWidth || window.innerWidth;
+    const H = musicplayer.clientHeight || window.innerHeight;
+    const base = Math.max(W, H);
+
+    // .bg lebih besar 20% di tiap sisi, jadi layar ada di x: 0.2W..1.2W dan y: 0.2H..1.2H
+    const lo = 0.15;
+    const mid = 0.7;
+    const hi = 1.25;
+
+    blobEls.forEach(el => {
+
+        const size = base * rand(0.5, 0.75);
+
+        let cx = [rand(lo * W, mid * W), rand(mid * W, hi * W)];
+        let cy = [rand(lo * H, mid * H), rand(mid * H, hi * H)];
+
+        if (Math.random() < 0.5) cx.reverse();
+        if (Math.random() < 0.5) cy.reverse();
+
+        el.style.width = size + "px";
+        el.style.height = size + "px";
+
+        el.style.setProperty("--x1", cx[0] - size / 2 + "px");
+        el.style.setProperty("--x2", cx[1] - size / 2 + "px");
+        el.style.setProperty("--y1", cy[0] - size / 2 + "px");
+        el.style.setProperty("--y2", cy[1] - size / 2 + "px");
+        el.style.setProperty("--s1", rand(0.85, 1).toFixed(2));
+        el.style.setProperty("--s2", rand(1, 1.2).toFixed(2));
+
+        el.style.setProperty("--dx", rand(18, 34).toFixed(1) + "s");
+        el.style.setProperty("--dy", rand(22, 40).toFixed(1) + "s");
+        el.style.setProperty("--ds", rand(14, 26).toFixed(1) + "s");
+        el.style.setProperty("--dm", rand(12, 22).toFixed(1) + "s");
+        el.style.setProperty("--dl", "-" + rand(0, 30).toFixed(1) + "s");
+
+    });
+
+}
+
+randomizeBlobs();
+
+let blobResizeTimer;
+
+window.addEventListener("resize", () => {
+    clearTimeout(blobResizeTimer);
+    blobResizeTimer = setTimeout(randomizeBlobs, 300);
+});
+
+async function loadColors(album, song) {
+
+    let colors = paletteCache.get(album.cover);
+
+    if (!colors) {
+
+        colors = await extractPalette(album.cover);
+
+        if (colors) paletteCache.set(album.cover, colors);
+
+    }
+
+    if (currentSong !== song) return;
+
+    applyBlobColors(colors || album.colors);
+
+}
+
+
 // LOAD SONG
 
 function lss(){
@@ -93,13 +422,7 @@ function lss(){
     lastIndex = -1;
     lyricItems = [];
 
-    b1.style.background = album.colors.b5;
-    b3.style.background = album.colors.b3;
-    b4.style.background = album.colors.b2;
-    b5.style.background = album.colors.b2;
-    b2.style.background = album.colors.b2;
-    b6.style.background = album.colors.b4;
-    musicplayer.style.backgroundColor = album.colors.b1;
+    loadColors(album, song);
 
 
     if (song.ex){
@@ -414,7 +737,118 @@ function followLyric(index, animate = true) {
     moveLyrics(index, animate);
 }
 
+// WORD BY WORD
+
+let wordActive = null;
+let wordLastT = -1;
+
+function buildWords(line, next) {
+
+    const lineEnd = line.end ?? (next ? next.time : line.time + 4);
+
+    if (line.words && line.words.length) {
+
+        return line.words.map((w, i) => ({
+            text: w.text,
+            start: w.time,
+            end: w.end ?? (line.words[i + 1] ? line.words[i + 1].time : lineEnd)
+        }));
+
+    }
+
+    const texts = line.text.split(/\s+/).filter(Boolean);
+    const dur = Math.max(Math.min(lineEnd - line.time, 7) * 0.9, 0.3);
+    const weight = texts.map(t => t.length + 1);
+    const total = weight.reduce((a, b) => a + b, 0);
+
+    let cursor = line.time;
+
+    return texts.map((text, i) => {
+
+        const start = cursor;
+
+        cursor += (weight[i] / total) * dur;
+
+        return { text, start, end: cursor };
+
+    });
+
+}
+
+function setWordLine(index) {
+
+    if (wordActive) {
+        wordActive.words.forEach(w => w.el.style.removeProperty("--p"));
+    }
+
+    const item = lyricItems[index];
+
+    wordActive = item && item.words ? item : null;
+    wordLastT = -1;
+
+    tickWords();
+
+}
+
+let clockMedia = 0;
+let clockWall = 0;
+let clockT = 0;
+
+function lyricClock() {
+
+    const media = au.currentTime;
+    const now = performance.now();
+
+    if (au.paused) {
+        clockMedia = media;
+        clockWall = now;
+        clockT = media;
+        return media;
+    }
+
+    if (media !== clockMedia) {
+        clockMedia = media;
+        clockWall = now;
+    }
+
+    const est = clockMedia + ((now - clockWall) / 1000) * au.playbackRate;
+
+    clockT = Math.abs(est - clockT) > 0.3 ? est : Math.max(clockT, est);
+
+    return clockT;
+
+}
+
+function tickWords() {
+
+    if (!wordActive) return;
+
+    const t = lyricClock() - (currentSong.lyricOffset || 0);
+
+    if (au.paused && t === wordLastT) return;
+
+    wordLastT = t;
+
+    wordActive.words.forEach(w => {
+
+        const p = Math.min(Math.max((t - w.start) / (w.end - w.start), 0), 1);
+
+        w.el.style.setProperty("--p", p.toFixed(3));
+
+    });
+
+}
+
+function wordLoop() {
+    tickWords();
+    requestAnimationFrame(wordLoop);
+}
+
+wordLoop();
+
 function setActiveLyric(index) {
+
+    setWordLine(index);
 
     moveLyrics(index, true, () => {
 
@@ -614,6 +1048,7 @@ function loadlirikk(lyricsData){
 
     lyrics.innerHTML = "";
     lyricItems = [];
+    wordActive = null;
 
     if (!lyricsData || !lyricsData.length) return;
 
@@ -634,10 +1069,26 @@ function loadlirikk(lyricsData){
     lyricsData.forEach((line, index) => {
 
         const p = document.createElement("p");
+        const next = lyricsData[index + 1];
 
-        p.textContent = line.text;
         p.dataset.time = line.time;
         p.dataset.index = index;
+
+        const words = buildWords(line, next);
+
+        words.forEach((w, i) => {
+
+            if (i) p.append(" ");
+
+            const span = document.createElement("span");
+
+            span.className = "w";
+            span.textContent = w.text;
+            w.el = span;
+
+            p.append(span);
+
+        });
 
         p.addEventListener("click", () => {
             resumeLyricFollow();
@@ -645,9 +1096,7 @@ function loadlirikk(lyricsData){
         });
 
         lyrics.appendChild(p);
-        lyricItems.push({ time: line.time, el: p });
-
-        const next = lyricsData[index + 1];
+        lyricItems.push({ time: line.time, el: p, words });
 
         if (next && next.time - line.time >= LYRIC_GAP_MIN) {
             addDots(line.time + LYRIC_DOTS_DELAY);
