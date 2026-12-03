@@ -7,7 +7,7 @@ const songs = [
     title: "Treat You Better",
     artist: "Shawn Mendes",
     
-    music: "Music/Shawn Mendes/Illuminate/Treat You Better.mp3",
+    music: "Music/Treat You Better.mp3",
 
     album: "Illuminate",
     albumkey: "illuminate",
@@ -20,7 +20,7 @@ const songs = [
     title: "There's Nothing Holdin' Me Back",
     artist: "Shawn Mendes",
     
-    music: "Music/Shawn Mendes/Illuminate/There's Nothing Holdin' Me Back.mp3",
+    music: "Music/There's Nothing Holdin' Me Back.mp3",
 
     album: "Illuminate",
     albumkey: "illuminate",
@@ -33,7 +33,7 @@ const songs = [
     title: "Mercy",
     artist: "Shawn Mendes",
     
-    music: "Music/Shawn Mendes/Illuminate/Mercy.mp3",
+    music: "Music/Mercy.mp3",
 
     album: "Illuminate",
     albumkey: "illuminate",
@@ -46,7 +46,7 @@ const songs = [
     title: "Ruin",
     artist: "Shawn Mendes",
     
-    music: "Music/Shawn Mendes/Illuminate/Ruin.mp3",
+    music: "Music/Ruin.mp3",
 
     album: "Illuminate",
     albumkey: "illuminate",
@@ -59,7 +59,7 @@ const songs = [
     title: "Bad Reputation",
     artist: "Shawn Mendes",
     
-    music: "Music/Shawn Mendes/Illuminate/Bad Reputation.mp3",
+    music: "Music/Bad Reputation.mp3",
 
     album: "Illuminate",
     albumkey: "illuminate",
@@ -72,7 +72,7 @@ const songs = [
     title: "Honest",
     artist: "Shawn Mendes",
     
-    music: "Music/Shawn Mendes/Illuminate/Honest.mp3",
+    music: "Music/Honest.mp3",
 
     album: "Illuminate",
     albumkey: "illuminate",
@@ -89,7 +89,7 @@ const songs = [
     title: "Love Sosa",
     artist: "Chief Keef",
     
-    music: "Music/Chief Keef/Finally Rich/Love Sosa.mp3",
+    music: "Music/Love Sosa.mp3",
 
     album: "Finally Rich",
     albumkey: "finallyrich",
@@ -102,7 +102,7 @@ const songs = [
     title: "I Don't Like",
     artist: "Chief Keef" + ", Lil Reese",
     
-    music: "Music/Chief Keef/Finally Rich/I Don't Like.mp3",
+    music: "Music/I Don't Like.mp3",
 
     album: "Finally Rich",
     albumkey: "finallyrich",
@@ -115,7 +115,7 @@ const songs = [
     title: "Hate Bein' Sober",
     artist: "Chief Keef" + ", 50 Cent, Wiz Khalifa",
     
-    music: "Music/Chief Keef/Finally Rich/Hate Bein' Sober.mp3",
+    music: "Music/Hate Bein' Sober.mp3",
 
     album: "Finally Rich",
     albumkey: "finallyrich",
@@ -130,7 +130,7 @@ const songs = [
     title: "Father Stretch My Hands Pt. 1",
     artist: "Kanye West",
     
-    music: "Music/Kanye West/The Life Of Pablo/Father Stretch My Hands Pt. 1.mp3",
+    music: "Music/Father Stretch My Hands Pt. 1.mp3",
 
     album: "The Life Of Pablo",
     albumkey: "the-life-of-pablo",
@@ -143,7 +143,7 @@ const songs = [
     title: "Famous",
     artist: "Kanye West",
     
-    music: "Music/Kanye West/The Life Of Pablo/Famous.mp3",
+    music: "Music/Famous.mp3",
 
     album: "The Life Of Pablo",
     albumkey: "the-life-of-pablo",
@@ -156,7 +156,7 @@ const songs = [
     title: "Waves",
     artist: "Kanye West",
     
-    music: "Music/Kanye West/The Life Of Pablo/Waves - Kanye West.mp3",
+    music: "Music/Waves.mp3",
 
     album: "The Life Of Pablo",
     albumkey: "the-life-of-pablo",
@@ -174,7 +174,7 @@ const songs = [
     key: "Black Skinhead",
     title: "Black Skinhead",
     artist: "Kanye West",
-    music: "Music/Kanye West/Yeezus/Black Skinhead - Kanye West.mp3",
+    music: "Music/Black Skinhead - Kanye West.mp3",
     
     album: "Yeezus",
     albumkey: "yeezus",
@@ -186,7 +186,7 @@ const songs = [
     key: "On Sight",
     title: "On Sight",
     artist: "Kanye West",
-    music: "Music/Kanye West/Yeezus/On Sight.mp3",
+    music: "Music/On Sight.mp3",
     
     album: "Yeezus",
     albumkey: "yeezus",
@@ -198,7 +198,7 @@ const songs = [
     key: "I Am A God",
     title: "I Am A God",
     artist: "Kanye West",
-    music: "Music/Kanye West/Yeezus/I Am A God.mp3",
+    music: "Music/I Am A God.mp3",
     
     album: "Yeezus",
     albumkey: "yeezus",
@@ -210,7 +210,7 @@ const songs = [
     key: "Blood On The Leaves",
     title: "Blood On The Leaves",
     artist: "Kanye West",
-    music: "Music/Kanye West/Yeezus/Blood On The Leaves.mp3",
+    music: "Music/Blood On The Leaves.mp3",
     
     album: "Yeezus",
     albumkey: "yeezus",
@@ -222,7 +222,7 @@ const songs = [
     key: "New Slaves",
     title: "New Slaves",
     artist: "Kanye West",
-    music: "Music/Kanye West/Yeezus/New Slaves.mp3",
+    music: "Music/New Slaves.mp3",
     
     album: "Yeezus",
     albumkey: "yeezus",
@@ -234,7 +234,7 @@ const songs = [
     key: "Bound 2",
     title: "Bound 2",
     artist: "Kanye West",
-    music: "Music/Kanye West/Yeezus/Bound 2.mp3",
+    music: "Music/Bound 2.mp3",
     
     album: "Yeezus",
     albumkey: "yeezus",
@@ -250,7 +250,7 @@ const songs = [
     key: "No Church In The Wild",
     title: "No Church In The Wild",
     artist: "JAŸ-Z" + ", Kanye West" + ", Frank Ocean, THE-DREAM",
-    music: "Music/Kanye West/Watch The Throne/No Church In The Wild.mp3",
+    music: "Music/No Church In The Wild.mp3",
     
     album: "Watch The Throne (Deluxe)",
     albumkey: "watchthethrone",
@@ -263,7 +263,7 @@ const songs = [
     key: "Ni**as In Paris",
     title: "Ni**as In Paris",
     artist: "JAŸ-Z" + ", Kanye West",
-    music: "Music/Kanye West/Watch The Throne/Nigg_s In Paris.mp3",
+    music: "Music/Nigg_s In Paris.mp3",
     
     album: "Watch The Throne (Deluxe)",
     albumkey: "watchthethrone",
@@ -276,7 +276,7 @@ const songs = [
     key: "Who Gon Stop Me",
     title: "Who Gon Stop Me",
     artist: "JAŸ-Z" + ", Kanye West",
-    music: "Music/Kanye West/Watch The Throne/Who Gon Stop Me.mp3",
+    music: "Music/Who Gon Stop Me.mp3",
     
     album: "Watch The Throne (Deluxe)",
     albumkey: "watchthethrone",
@@ -289,7 +289,7 @@ const songs = [
     key: "Why I Love You",
     title: "Why I Love You",
     artist: "JAŸ-Z" + ", Kanye West",
-    music: "Music/Kanye West/Watch The Throne/Why I Love You.mp3",
+    music: "Music/Why I Love You.mp3",
     
     album: "Watch The Throne (Deluxe)",
     albumkey: "watchthethrone",
@@ -307,7 +307,7 @@ const songs = [
     title: "ALL THE LOVE (feat. Andre Troutman)",
     artist: "Kanye West, Ye, Andre Troutman",
 
-    music: "Music/Kanye West/BULLY/ALL THE LOVE (feat. Andre Troutman).mp3",
+    music: "Music/ALL THE LOVE (feat. Andre Troutman).mp3",
 
     album: "BULLY - DELUXE",
     albumkey: "bully-deluxe",
@@ -323,7 +323,7 @@ const songs = [
     key: "All Of The Lights",
     title: "All Of The Lights",
     artist: "Kanye West",
-    music: "Music/Kanye West/My Beautiful Dark Twisted Fantasy/All Of The Lights.mp3",
+    music: "Music/All Of The Lights.mp3",
     
     album: "My Beautiful Dark Twisted Fantasy",
     albumkey: "mbdtf",
@@ -335,7 +335,7 @@ const songs = [
     key: "Devil In A New Dress",
     title: "Devil In A New Dress",
     artist: "Kanye West",
-    music: "Music/Kanye West/My Beautiful Dark Twisted Fantasy/Devil In A New Dress.mp3",
+    music: "Music/Devil In A New Dress.mp3",
     
     album: "My Beautiful Dark Twisted Fantasy",
     albumkey: "mbdtf",
@@ -347,7 +347,7 @@ const songs = [
     key: "POWER",
     title: "POWER",
     artist: "Kanye West",
-    music: "Music/Kanye West/My Beautiful Dark Twisted Fantasy/POWER.mp3",
+    music: "Music/POWER.mp3",
     
     album: "My Beautiful Dark Twisted Fantasy",
     albumkey: "mbdtf",
@@ -365,7 +365,7 @@ const songs = [
     key: "Good Morning",
     title: "Good Morning",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Good Morning.mp3",
+    music: "Music/Good Morning.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -377,7 +377,7 @@ const songs = [
     key: "Champion",
     title: "Champion",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Champion.mp3",
+    music: "Music/Champion.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -389,7 +389,7 @@ const songs = [
     key: "Stronger",
     title: "Stronger",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Stronger.mp3",
+    music: "Music/Stronger.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -401,7 +401,7 @@ const songs = [
     key: "I Wonder",
     title: "I Wonder",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/I Wonder.mp3",
+    music: "Music/I Wonder.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -413,7 +413,7 @@ const songs = [
     key: "Good Life",
     title: "Good Life",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Good Life.mp3",
+    music: "Music/Good Life.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -425,7 +425,7 @@ const songs = [
     key: "Can't Tell Me Nothing",
     title: "Can't Tell Me Nothing",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Can't Tell Me Nothing.mp3",
+    music: "Music/Can't Tell Me Nothing.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -437,7 +437,7 @@ const songs = [
     key: "Flashing Lights",
     title: "Flashing Lights",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Flashing Lights.mp3",
+    music: "Music/Flashing Lights.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -449,7 +449,7 @@ const songs = [
     key: "Everything I Am",
     title: "Everything I Am",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Everything I Am.mp3",
+    music: "Music/Everything I Am.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -461,7 +461,7 @@ const songs = [
     key: "Homecoming",
     title: "Homecoming",
     artist: "Kanye West",
-    music: "Music/Kanye West/Graduation/Homecoming.mp3",
+    music: "Music/Homecoming.mp3",
     
     album: "Graduation",
     albumkey: "graduation",
@@ -475,7 +475,7 @@ const songs = [
     key: "oh yeah?",
     title: "oh yeah?",
     artist: "Steve Lacy",
-    music: "Music/Steve Lacy/oh yeah/oh yeah.mp3",
+    music: "Music/oh yeah.mp3",
 
     album: "oh yeah?",
     albumkey: "oh-yeah",
@@ -483,6 +483,20 @@ const songs = [
     lyricOffset: -0.65,
     ex: true,
   },
+
+  // All Night - beyonce
+  {
+    key: "All Night",
+    title: "All Night",
+    artist: "Beyoncé",
+    music: "Music/All Night.mp3",
+
+    album: "Lemonade",
+    albumkey: "lemonade",
+
+    lyricOffset: -0.65,
+    ex: true,
+  }
 
 ];
 

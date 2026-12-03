@@ -40,7 +40,7 @@
 .musicplayer .bg {
   inset: -20%;
   z-index: -1;
-  filter: blur(var(--bgblur, 90px)) brightness(var(--bgbright, 1)) saturate(1.4);
+  filter: blur(var(--bgblur, 0px)) brightness(var(--bgbright, 1)) saturate(1);
   transition: filter 1s ease;
 }
 
@@ -243,7 +243,7 @@
   color: #fff;
   font-family: "inter", sans-serif;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
 }
 
@@ -529,7 +529,7 @@
   color: #fff;
   font-family: "inter", sans-serif;
   font-size: 2.1rem;
-  font-weight: 700;
+  font-weight: 800;
   white-space: normal;
   opacity: 0.2;
   filter: blur(1.5px);

@@ -132,5 +132,12 @@ const albums = [
             b4: "#280e4f",
             b5: "#69404a"
         }
-    },  
+    }, 
+    
+    // lemonade beyonce
+    {
+        key: "lemonade",
+        name: "Lemonade",
+        cover: "Album/Beyonce/All Night.jpg",
+    },
 ];
