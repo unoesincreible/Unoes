@@ -408,7 +408,7 @@
 
 .musicplayer #prevbtn:active,
 .musicplayer #nextbtn:active {
-  transform: scale(0.8);
+  transform: scale(0.5);
 }
 
 .musicplayer #shuffle svg,
@@ -738,6 +738,7 @@
     height: 320px;
     opacity: 1;
     mix-blend-mode: normal;
+    display: none;
   }
 
   .musicplayer .leftsect,
@@ -824,7 +825,13 @@
   }
 
   .musicplayer .controlerr {
-    justify-content: space-around;
+    justify-content: center;
+  }
+
+  .musicplayer #prevbtn,
+  .musicplayer #nextbtn {
+    flex: 0 0 auto;
+    margin: 0 8px;
   }
 
   .musicplayer .controlerr button svg {
