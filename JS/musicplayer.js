@@ -414,6 +414,11 @@ function lss(){
     cover.src = album.cover;
     au.src = song.music;
 
+    musicplayer.style.setProperty(
+    "--cover",
+    `url("${new URL(album.cover, document.baseURI).href}")`
+);
+
     // sinkron ke mini player di home
     hcover.src = album.cover;
 
@@ -602,7 +607,7 @@ function nextSong() {
 au.addEventListener("ended", nextSong);
 
 
-// AUDIO METADATA
+// AUDIO METADATA  
 
 au.addEventListener("loadedmetadata", () => {
 
@@ -1158,19 +1163,24 @@ function flexxx(){
 
 // Lyrics TOGGLEE
 
+const mobileMQ = window.matchMedia("(max-width: 480px)");
+
+function setLyricsView(show) {
+    if (mobileMQ.matches) show = false;
+
+    rsect.classList.toggle("hide", !show);
+    rsect.classList.toggle("view", show);
+    lsectt.classList.toggle("hide", !show);
+    lyricsbtnt.classList.toggle("active", show);
+}
+
 lyricsbtnt.addEventListener("click", () => {
-    if (rsect.classList.contains("hide")) {
-        rsect.classList.remove("hide");
-        rsect.classList.add("view");
-        lsectt.classList.remove("hide");
-        lyricsbtnt.querySelector("svg").classList.remove("hide");
-    } else {
-        rsect.classList.add("hide");
-        rsect.classList.remove("view");
-        lsectt.classList.add("hide");
-        lyricsbtnt.querySelector("svg").classList.add("hide");
-    }
+    setLyricsView(rsect.classList.contains("hide"));
 });
+
+mobileMQ.addEventListener("change", () => setLyricsView(!mobileMQ.matches));
+
+setLyricsView(!mobileMQ.matches);
 flexxx();
 
 // media metadata for navigator bar
