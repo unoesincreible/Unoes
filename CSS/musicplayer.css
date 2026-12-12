@@ -216,7 +216,8 @@
 .musicplayer .faviconsvg path {
   fill: none;
   stroke: #fff;
-  stroke-width: 1.6;
+  opacity: 0.8;
+  stroke-width: 2;
 }
 
 .musicplayer .faviconsvg.active {
@@ -811,7 +812,8 @@
   }
 
   .musicplayer .volumeicon {
-    width: 12%;
+    width: 15%;
+    opacity: 0.6;
   }
 
   .musicplayer .probar,
@@ -824,10 +826,6 @@
     );
   }
 
-  .musicplayer .controlerr {
-    justify-content: center;
-  }
-
   .musicplayer #prevbtn,
   .musicplayer #nextbtn {
     flex: 0 0 auto;
@@ -835,8 +833,13 @@
   }
 
   .musicplayer .controlerr button svg {
-    width: 55px;
-    height: 55px;
+    width: 60px;
+    height: 60px;
+  }
+
+  .musicplayer #playy svg {
+    width: 65px;
+    height: 65px;
   }
 
   .musicplayer .controlerr #shuffle svg,

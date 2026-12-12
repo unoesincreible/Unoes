@@ -1041,8 +1041,7 @@ function speakkker(){
         </svg>`;
     }
 
-    vicon.innerHTML = svg;
-    if (vicon2) vicon2.innerHTML = svg;
+    vicon2.innerHTML = svg;
 
 }
 
