@@ -151,6 +151,20 @@ const songs = [
     lyricOffset: -0.65,
     ex: true,
   },
+
+  {
+    key: "Dark Fantasy",
+    title: "Dark Fantasy",
+    artist: "Kanye West",
+    music: "Music/Dark Fantasy.mp3",
+    
+    album: "My Beautiful Dark Twisted Fantasy",
+    albumkey: "mbdtf",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
+
   {
     key: "Waves",
     title: "Waves",
@@ -343,6 +357,20 @@ const songs = [
     lyricOffset: -0.65,
     ex: true,
   },
+
+  {
+    key: "CARNIVAL",
+    title: "CARNIVAL",
+    artist: "¥$, Kanye West, Ty Dolla $ign",
+    music: "Music/CARNIVAL (feat. Rich The Kid, Playboi Carti).mp3",
+    
+    album: "CARNIVAL",
+    albumkey: "carnival",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
+
   {
     key: "POWER",
     title: "POWER",
@@ -493,6 +521,19 @@ const songs = [
 
     album: "Lemonade",
     albumkey: "lemonade",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
+
+  {
+    key: "trance",
+    title: "Trance (with Travis Scott & Young Thug)",
+    artist: "Metro Boomin, Travis Scott, Young Thug",
+    music: "Music/Trance (with Travis Scott & Young Thug).mp3",
+
+    album: "HEROES & VILLAINS",
+    albumkey: "heroes-and-villains",
 
     lyricOffset: -0.65,
     ex: true,

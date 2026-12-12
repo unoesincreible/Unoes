@@ -140,4 +140,18 @@ const albums = [
         name: "Lemonade",
         cover: "Album/Beyonce/All Night.jpg",
     },
+
+    // HEROES AND VILLAINS metro
+    {
+        key: "heroes-and-villains",
+        name: "HEROES & VILLAINS",
+        cover: "Album/Metro Boomin/heroesandvillain.jpg",
+    },
+
+    // carnival
+    {
+        key: "carnival",
+        name: "CARNIVAL",
+        cover: "Album/Kanye West/CARNIVAL.jpg",
+    },
 ];
