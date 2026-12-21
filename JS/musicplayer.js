@@ -1186,6 +1186,38 @@ function flexxx(){
 const mobileMQ = window.matchMedia("(max-width: 480px)");
 const lyricsSect = document.querySelector("#musicplayer .lyricssect");
 const mobileLyricsSlot = document.getElementById("mobile-lyrics-slot");
+const mobileControlsReveal = document.getElementById("mobile-controls-reveal");
+const mobileControlElements = [
+    document.querySelector("#musicplayer .progresssect"),
+    document.querySelector("#musicplayer .controlerr"),
+    document.querySelector("#musicplayer .volumesect"),
+];
+let mobileControlsTimer;
+
+function showMobileControls() {
+    musicplayer.classList.remove("mobile-controls-hidden");
+    clearTimeout(mobileControlsTimer);
+    scheduleMobileControlsHide();
+}
+
+function scheduleMobileControlsHide() {
+    clearTimeout(mobileControlsTimer);
+    if (!mobileMQ.matches || !mobileLyricsSlot.classList.contains("show") || !musicplayer.classList.contains("open")) return;
+
+    mobileControlsTimer = setTimeout(() => {
+        musicplayer.classList.add("mobile-controls-hidden");
+    }, 6000);
+}
+
+function resetMobileControls() {
+    clearTimeout(mobileControlsTimer);
+    musicplayer.classList.remove("mobile-controls-hidden");
+}
+
+mobileControlsReveal.addEventListener("click", showMobileControls);
+mobileControlElements.forEach(element => {
+    element.addEventListener("pointerdown", showMobileControls);
+});
 
 function moveLyricsToCurrentLayout() {
     const target = mobileMQ.matches ? mobileLyricsSlot : rsect;
@@ -1237,6 +1269,8 @@ function setLyricsView(show) {
         lsectt.classList.remove("hide");
         transitionMobileMetadata(() => mobileLyricsSlot.classList.toggle("show", show));
         lyricsbtnt.classList.toggle("active", show);
+        if (show) scheduleMobileControlsHide();
+        else resetMobileControls();
         return;
     }
 
@@ -1256,6 +1290,15 @@ function setLyricsView(show) {
 mobileLyricsSlot.addEventListener("transitionend", (event) => {
     if (event.target !== mobileLyricsSlot || event.propertyName !== "height" || !mobileLyricsSlot.classList.contains("show")) return;
 
+    scheduleMobileControlsHide();
+    updateLyricEdgeSpace();
+    const item = lyricItems[lastIndex];
+    if (!lyricUserScroll && item) lyrics.scrollTop = lyricTarget(item.el);
+});
+
+lyricsSect.addEventListener("transitionend", (event) => {
+    if (event.propertyName !== "height" || !mobileLyricsSlot.classList.contains("show")) return;
+
     updateLyricEdgeSpace();
     const item = lyricItems[lastIndex];
     if (!lyricUserScroll && item) lyrics.scrollTop = lyricTarget(item.el);
@@ -1271,6 +1314,13 @@ lyricsbtnt.addEventListener("click", () => {
 mobileMQ.addEventListener("change", () => {
     moveLyricsToCurrentLayout();
     setLyricsView(!mobileMQ.matches);
+    resetMobileControls();
+});
+
+musicplayer.addEventListener("transitionend", (event) => {
+    if (event.target !== musicplayer || event.propertyName !== "transform") return;
+    if (musicplayer.classList.contains("open")) scheduleMobileControlsHide();
+    else resetMobileControls();
 });
 
 moveLyricsToCurrentLayout();

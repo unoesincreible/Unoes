@@ -579,6 +579,49 @@ const songs = [
     ex: true,
   },
 
+  {
+    key: "backburner",
+    title: "Backburner",
+    artist: "NIKI",
+    music: "Music/Backburner.mp3",
+
+    album: "Nicole",
+    albumkey: "nicole",
+    albumCover: "Album/Covers/nicole.jpg",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
+
+  {
+    key: "do i wanna know",
+    title: "Do I Wanna Know",
+    artist: "Arctic Monkeys",
+    music: "Music/Do I Wanna Know.mp3",
+
+    album: "AM",
+    albumkey: "AM",
+    albumCover: "Album/Covers/AM.jpg",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
+
+  {
+    key: "i wanna be yours",
+    title: "I Wanna Be Yours",
+    
+    artist: "Arctic Monkeys",
+    music: "Music/I Wanna Be Yours.mp3",
+
+    album: "AM",
+    albumkey: "AM",
+    albumCover: "Album/Covers/AM.jpg",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
+
 ];
 
 function getAlbum(song) {

@@ -41,7 +41,7 @@
   position: absolute;
   inset: -20%;
   z-index: -1;
-  filter: blur(var(--bgblur, 0px)) brightness(0.8) saturate(0.9) contrast(1.2);
+  filter: blur(var(--bgblur, 0px)) brightness(0.8) saturate(0.75) contrast(1.2);
   transition: filter 1s ease;
   background: var(--cover) center/cover no-repeat;
 }
@@ -838,6 +838,7 @@
 
   .musicplayer .mobile-lyrics-slot {
     display: block;
+    position: relative;
     width: 100%;
     flex: 0 0 auto;
     height: 0;
@@ -851,6 +852,10 @@
   .musicplayer .mobile-lyrics-slot.show {
     height: clamp(300px, 24vh, 550px);
     opacity: 1;
+  }
+
+  .musicplayer.mobile-controls-hidden .mobile-lyrics-slot.show {
+    overflow: visible;
   }
 
   .musicplayer .mobile-lyrics-slot .lyricssect {
@@ -892,12 +897,20 @@
     opacity: 1;
   }
 
+  .musicplayer.mobile-controls-hidden .mobile-lyrics-slot.show .lyricssect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(450px, 64vh, 600px);
+  }
+
   .musicplayer .metadataa .coverr {
     transition: border-radius 300ms var(--transition);
   }
 
   .musicplayer .mobile-lyrics-slot #lyrics p {
-    margin: 16px 0;
+    margin: 20px 0;
     font-size: 1.9rem;
   }
 
@@ -908,6 +921,9 @@
     left: 30px;
     width: auto;
     margin: 0;
+    transition:
+      transform 0.35s var(--transition),
+      opacity 0.35s var(--transition);
   }
 
   .musicplayer .volumesect {
@@ -917,6 +933,9 @@
     left: 30px;
     width: auto;
     margin: 0;
+    transition:
+      transform 0.35s var(--transition),
+      opacity 0.35s var(--transition);
   }
 
   .musicplayer .metadataa > div:has(> .coverr) {
@@ -1096,6 +1115,34 @@
     right: 30px;
     left: 30px;
     width: auto;
+    z-index: 2;
+    transition:
+      transform 0.35s var(--transition),
+      opacity 0.35s var(--transition);
+  }
+
+  .musicplayer.mobile-controls-hidden .progresssect,
+  .musicplayer.mobile-controls-hidden .controlerr,
+  .musicplayer.mobile-controls-hidden .volumesect {
+    transform: translateY(36px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .musicplayer .mobile-controls-reveal {
+    display: none;
+  }
+
+  .musicplayer.mobile-controls-hidden .mobile-controls-reveal {
+    position: absolute;
+    top: 58%;
+    right: 12px;
+    bottom: 10%;
+    left: 12px;
+    z-index: 4;
+    display: block;
+    padding: 0;
+    pointer-events: auto;
   }
 
   .musicplayer #playy svg {
