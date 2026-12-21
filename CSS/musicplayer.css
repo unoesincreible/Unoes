@@ -895,7 +895,7 @@
 
   .musicplayer .mobile-lyrics-slot #lyrics p {
     margin: 16px 0;
-    font-size: 1.7rem;
+    font-size: 1.9rem;
   }
 
   .musicplayer .progresssect {
@@ -1002,6 +1002,7 @@
     margin: 0;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
   }
 
   .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .minfo-l {
@@ -1010,13 +1011,15 @@
     align-items: flex-start;
   }
 
-  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .te {
+  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .te,
+  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .artist {
     width: 100%;
     min-width: 0;
     gap: 6px;
   }
 
-  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .title {
+  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .title,
+  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .artist {
     flex: 1 1 0%;
     min-width: 0;
   }
@@ -1059,18 +1062,20 @@
 
   .musicplayer .probar,
   .musicplayer #volume {
-    height: 6px;
+    height: 7px;
     background: linear-gradient(
       to right,
       #ffffffa4 var(--volumee),
       #ffffff69 var(--volumee)
     );
+    opacity: 0.8;
   }
 
   .musicplayer #prevbtn,
   .musicplayer #nextbtn {
     flex: 0 0 auto;
     margin: 0 10px;
+    opacity: 0.8;
   }
 
   .musicplayer .controlerr button svg {
