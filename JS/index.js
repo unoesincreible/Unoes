@@ -3,6 +3,9 @@ openfullscreen.addEventListener("click", () => {
         musicplayer.classList.remove("open");
     } else {
         musicplayer.classList.add("open");
+        if (window.matchMedia("(max-width: 480px)").matches) {
+            setLyricsView(false);
+        }
     }
 })
 

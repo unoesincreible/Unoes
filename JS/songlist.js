@@ -11,6 +11,7 @@ const songs = [
 
     album: "Illuminate",
     albumkey: "illuminate",
+    albumCover: "Album/Covers/illuminate.jpg",
 
     lyricOffset: -0.65,
     ex: false,
@@ -93,6 +94,7 @@ const songs = [
 
     album: "Finally Rich",
     albumkey: "finallyrich",
+    albumCover: "Album/Covers/finallyrich.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -134,6 +136,7 @@ const songs = [
 
     album: "The Life Of Pablo",
     albumkey: "the-life-of-pablo",
+    albumCover: "Album/Covers/the-life-of-pablo.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -160,6 +163,7 @@ const songs = [
     
     album: "My Beautiful Dark Twisted Fantasy",
     albumkey: "mbdtf",
+    albumCover: "Album/Covers/mbdtf.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -192,6 +196,7 @@ const songs = [
     
     album: "Yeezus",
     albumkey: "yeezus",
+    albumCover: "Album/Covers/yeezus.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -268,6 +273,7 @@ const songs = [
     
     album: "Watch The Throne (Deluxe)",
     albumkey: "watchthethrone",
+    albumCover: "Album/Covers/watchthethrone.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -325,6 +331,7 @@ const songs = [
 
     album: "BULLY - DELUXE",
     albumkey: "bully-deluxe",
+    albumCover: "Album/Covers/bully-deluxe.jpg",
 
     lyricOffset: -0.65,
     ex: false,
@@ -366,6 +373,7 @@ const songs = [
     
     album: "CARNIVAL",
     albumkey: "carnival",
+    albumCover: "Album/Kanye West/CARNIVAL.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -397,6 +405,7 @@ const songs = [
     
     album: "Graduation",
     albumkey: "graduation",
+    albumCover: "Album/Covers/graduation.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -507,6 +516,7 @@ const songs = [
 
     album: "oh yeah?",
     albumkey: "oh-yeah",
+    albumCover: "Album/Covers/oh-yeah.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -521,6 +531,7 @@ const songs = [
 
     album: "Lemonade",
     albumkey: "lemonade",
+    albumCover: "Album/Covers/lemonade.jpg",
 
     lyricOffset: -0.65,
     ex: true,
@@ -534,11 +545,67 @@ const songs = [
 
     album: "HEROES & VILLAINS",
     albumkey: "heroes-and-villains",
+    albumCover: "Album/Covers/heroes-and-villains.jpg",
 
     lyricOffset: -0.65,
     ex: true,
-  }
+  },
+
+  {
+    key: "tumblr girls",
+    title: "Tumblr Girls (feat. Christoph Andersson)",
+    artist: "G-Eazy, Christoph Andersson",
+    music: "Music/Tumblr Girls (feat. Christoph Andersson).mp3",
+
+    album: "These Things Happen",
+    albumkey: "these-things-happen",
+    albumCover: "Album/Covers/these-things-happen.jpg",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
+
+  {
+    key: "silence",
+    title: "Silence",
+    artist: "Marshmello, Khalid",
+    music: "Music/Silence.mp3",
+
+    album: "Silence",
+    albumkey: "silence",
+    albumCover: "Album/Covers/silence.jpg",
+
+    lyricOffset: -0.65,
+    ex: true,
+  },
 
 ];
 
+function getAlbum(song) {
+  const hasAlbum = Boolean(song.album && song.albumkey);
+  const singleKey = `single-${[song.title, song.artist]
+    .map(value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
+    .join("-")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}`;
+  const albumKey = hasAlbum ? song.albumkey : singleKey;
+  const albumSongs = hasAlbum
+    ? songs.filter(item => item.albumkey === song.albumkey)
+    : [song];
+    const coverSong = albumSongs.find(item => item.albumCover);
 
+    return {
+    key: albumKey,
+    name: hasAlbum ? song.album : song.title,
+        artist: [...new Set(
+            albumSongs.map(item => item.artist.split(",")[0].trim())
+        )],
+    cover: coverSong?.albumCover || `Album/Covers/${albumKey}.jpg`,
+    single: !hasAlbum,
+    };
+}
+
+if (typeof module !== "undefined") {
+    module.exports = { songs, getAlbum };
+}

@@ -120,32 +120,38 @@
         </div>
         <div class="leftsect" id="lsectt">
             <div class="lsect">
-                <div>
-                    <img class="coverr" src="" id="cover">
-                </div>
-                <div class="minfo">
-                    <div class="minfo-l">
-                        <div class="te">
-                            <div id="title" class="title marquee"></div>
-                            <div id="ex" class="explq"></div>
+                <button class="closemp-hp">
+                    <span></span>
+                </button>
+                <div class="metadataa">
+                    <div>
+                        <img class="coverr" src="" id="cover">
+                    </div>
+                    <div class="minfo">
+                        <div class="minfo-l">
+                            <div class="te">
+                                <div id="title" class="title marquee"></div>
+                                <div id="ex" class="explq"></div>
+                            </div>
+                            <div id="artist" class="artist marquee"></div>
                         </div>
-                        <div id="artist" class="artist marquee"></div>
-                    </div>
-                    <div class="minfo-r">
-                        <button class="faviconsvg" id="favbtnn">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 3.5l2.47 5.6 6.03.55-4.57 4.02 1.37 5.93L12 16.6l-5.3 2.99 1.37-5.93-4.57-4.02 6.03-.55L12 3.5Z"/>
-                            </svg>
-                        </button>
-                        <button class="anotherrsvg">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="5" cy="12" r="1.8"/>
-                                <circle cx="12" cy="12" r="1.8"/>
-                                <circle cx="19" cy="12" r="1.8"/>
-                            </svg>
-                        </button>
+                        <div class="minfo-r">
+                            <button class="faviconsvg" id="favbtnn">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 3.5l2.47 5.6 6.03.55-4.57 4.02 1.37 5.93L12 16.6l-5.3 2.99 1.37-5.93-4.57-4.02 6.03-.55L12 3.5Z"/>
+                                </svg>
+                            </button>
+                            <button class="anotherrsvg">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="5" cy="12" r="1.8"/>
+                                    <circle cx="12" cy="12" r="1.8"/>
+                                    <circle cx="19" cy="12" r="1.8"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
+                <div class="mobile-lyrics-slot" id="mobile-lyrics-slot"></div>
                 <div class="progresssect">
                     <input type="range" id="progressbar" class="probar" value="0" min="0" max="100" step="0.1">
                     <div class="progresstime">
@@ -215,8 +221,8 @@
 </body>
 <script src="/JS/songlist.js"></script>
 <script src="/JS/declare.js"></script>
-<script src="/JS/albumslist.js"></script>
 <script src="/JS/index.js"></script>
 <script src="/JS/musicplayer.js"></script>
 <script src="/JS/lyrics.js"></script>
+<script src="/JS/cover-sync.js"></script>
 </html>

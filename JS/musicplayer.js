@@ -409,7 +409,7 @@ function lss(){
     currentSong = song;
     localStorage.setItem("cs", cs);
 
-    const album = albums.find(a => a.key === song.albumkey);
+    const album = getAlbum(song);
 
     cover.src = album.cover;
     au.src = song.music;
@@ -657,6 +657,23 @@ function lyricTarget(el) {
     return Math.max(0, Math.min(max, center));
 }
 
+function updateLyricEdgeSpace() {
+    const lines = lyricItems.filter(item => item.el.tagName === "P");
+    if (!lines.length || !lyrics.clientHeight) return;
+
+    lyrics.style.paddingTop = "0px";
+    lyrics.style.paddingBottom = "0px";
+
+    const first = lines[0].el;
+    const topSpace = Math.max(0, lyrics.clientHeight / 2 - first.offsetTop - first.offsetHeight / 2);
+    lyrics.style.paddingTop = `${topSpace}px`;
+
+    const last = lines[lines.length - 1].el;
+    const lastTarget = last.offsetTop - lyrics.clientHeight / 2 + last.offsetHeight / 2;
+    const maxScroll = lyrics.scrollHeight - lyrics.clientHeight;
+    lyrics.style.paddingBottom = `${Math.max(0, lastTarget - maxScroll)}px`;
+}
+
 function cancelLyricAnimations() {
     lyrics.getAnimations({ subtree: true })
         .filter(a => a.id === "lyric-move")
@@ -680,7 +697,7 @@ function snapshotLyrics() {
 function moveLyrics(index, animate = true, change = null) {
 
     const item = lyricItems[index];
-    const canMove = lyrics.clientHeight > 0 && !rsect.classList.contains("hide");
+    const canMove = lyrics.clientHeight > 0 && (mobileMQ.matches || !rsect.classList.contains("hide"));
 
     const oldScroll = lyrics.scrollTop;
     const before = canMove && animate ? snapshotLyrics() : null;
@@ -1051,6 +1068,8 @@ speakkker();
 function loadlirikk(lyricsData){
 
     lyrics.innerHTML = "";
+    lyrics.style.paddingTop = "0px";
+    lyrics.style.paddingBottom = "0px";
     lyricItems = [];
     wordActive = null;
 
@@ -1108,6 +1127,8 @@ function loadlirikk(lyricsData){
 
     });
 
+    updateLyricEdgeSpace();
+
 }
 
 // SHORTCUT
@@ -1163,22 +1184,96 @@ function flexxx(){
 // Lyrics TOGGLEE
 
 const mobileMQ = window.matchMedia("(max-width: 480px)");
+const lyricsSect = document.querySelector("#musicplayer .lyricssect");
+const mobileLyricsSlot = document.getElementById("mobile-lyrics-slot");
+
+function moveLyricsToCurrentLayout() {
+    const target = mobileMQ.matches ? mobileLyricsSlot : rsect;
+    if (lyricsSect.parentElement !== target) target.append(lyricsSect);
+}
+
+function transitionMobileMetadata(change) {
+    const metadata = document.querySelector("#musicplayer .metadataa");
+    const elements = [metadata.querySelector(".coverr"), metadata.querySelector(".minfo")];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!mobileMQ.matches || !musicplayer.classList.contains("open") || reduceMotion) {
+        change();
+        return;
+    }
+
+    elements.forEach(element => {
+        element.getAnimations().forEach(animation => animation.cancel());
+    });
+    const before = elements.map(element => element.getBoundingClientRect());
+    change();
+
+    const easing = getComputedStyle(metadata).getPropertyValue("--transition").trim() || "linear";
+    elements.forEach((element, index) => {
+        const first = before[index];
+        const last = element.getBoundingClientRect();
+        if (!first.width || !first.height || !last.width || !last.height) return;
+        const scale = element.matches(".coverr")
+            ? ` scale(${first.width / last.width}, ${first.height / last.height})`
+            : "";
+
+        element.animate(
+            [
+                {
+                    transformOrigin: "top left",
+                    transform: `translate(${first.left - last.left}px, ${first.top - last.top}px)${scale}`,
+                },
+                { transformOrigin: "top left", transform: "none" },
+            ],
+            { duration: 300, easing }
+        );
+    });
+}
 
 function setLyricsView(show) {
-    if (mobileMQ.matches) show = false;
+    if (mobileMQ.matches) {
+        rsect.classList.add("hide");
+        rsect.classList.remove("view");
+        lsectt.classList.remove("hide");
+        transitionMobileMetadata(() => mobileLyricsSlot.classList.toggle("show", show));
+        lyricsbtnt.classList.toggle("active", show);
+        return;
+    }
 
     rsect.classList.toggle("hide", !show);
     rsect.classList.toggle("view", show);
     lsectt.classList.toggle("hide", !show);
     lyricsbtnt.classList.toggle("active", show);
+    if (show) {
+        requestAnimationFrame(() => {
+            updateLyricEdgeSpace();
+            const item = lyricItems[lastIndex];
+            if (!lyricUserScroll && item) lyrics.scrollTop = lyricTarget(item.el);
+        });
+    }
 }
 
-lyricsbtnt.addEventListener("click", () => {
-    setLyricsView(rsect.classList.contains("hide"));
+mobileLyricsSlot.addEventListener("transitionend", (event) => {
+    if (event.target !== mobileLyricsSlot || event.propertyName !== "height" || !mobileLyricsSlot.classList.contains("show")) return;
+
+    updateLyricEdgeSpace();
+    const item = lyricItems[lastIndex];
+    if (!lyricUserScroll && item) lyrics.scrollTop = lyricTarget(item.el);
 });
 
-mobileMQ.addEventListener("change", () => setLyricsView(!mobileMQ.matches));
+lyricsbtnt.addEventListener("click", () => {
+    const isHidden = mobileMQ.matches
+        ? !mobileLyricsSlot.classList.contains("show")
+        : rsect.classList.contains("hide");
+    setLyricsView(isHidden);
+});
 
+mobileMQ.addEventListener("change", () => {
+    moveLyricsToCurrentLayout();
+    setLyricsView(!mobileMQ.matches);
+});
+
+moveLyricsToCurrentLayout();
 setLyricsView(!mobileMQ.matches);
 flexxx();
 
@@ -1186,7 +1281,7 @@ flexxx();
 function updateMediaSession(song) {
     if (!('mediaSession' in navigator)) return;
 
-    const album = albums.find(a => a.key === song.albumkey);
+    const album = getAlbum(song);
     const coverSrc = album ? album.cover : '';
 
     navigator.mediaSession.metadata = new MediaMetadata({
@@ -1219,3 +1314,32 @@ closemp.addEventListener("click", () => {
         musicplayer.classList.add("open");
     }
 })
+
+const closempHp = document.querySelector(".closemp-hp");
+let closeSwipeStart = null;
+let closeSwipePointerId = null;
+
+closempHp.addEventListener("pointerdown", (event) => {
+    if (!mobileMQ.matches || event.pointerType === "mouse") return;
+
+    closeSwipeStart = { x: event.clientX, y: event.clientY };
+    closeSwipePointerId = event.pointerId;
+});
+
+closempHp.addEventListener("pointerup", (event) => {
+    if (!closeSwipeStart || event.pointerId !== closeSwipePointerId) return;
+
+    const deltaX = event.clientX - closeSwipeStart.x;
+    const deltaY = event.clientY - closeSwipeStart.y;
+    closeSwipeStart = null;
+    closeSwipePointerId = null;
+
+    if (deltaY >= 70 && deltaY > Math.abs(deltaX)) {
+        musicplayer.classList.remove("open");
+    }
+});
+
+closempHp.addEventListener("pointercancel", () => {
+    closeSwipeStart = null;
+    closeSwipePointerId = null;
+});
