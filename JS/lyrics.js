@@ -235,6 +235,7 @@ async function getFromLrcRed(song) {
             return {
                 time: begin,
                 end: Number.isFinite(finish) ? finish : undefined,
+                voice: line.voice,
                 text: line.text,
                 words: words.length ? words : undefined
             };

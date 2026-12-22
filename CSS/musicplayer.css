@@ -171,7 +171,7 @@
   width: 100%;
   border-radius: 8px;
   box-shadow: 10px 10px 20px #00000020;
-  outline: 1.5px solid #ffffff53;
+  outline: 1.5px solid #ffffff2a;
   outline-offset: -1.5px;
 }
 
@@ -572,6 +572,11 @@
     opacity 0.5s ease;
 }
 
+.musicplayer #lyrics p.voice-secondary {
+  text-align: right;
+  transform-origin: right center;
+}
+
 .musicplayer #lyrics p .wd {
   display: inline-block;
   white-space: nowrap;
@@ -903,6 +908,10 @@
     left: 0;
     width: 100%;
     height: clamp(450px, 64vh, 600px);
+    transition:
+      width 0.35s var(--transition),
+      height 0.6s var(--transition),
+      opacity 0.35s var(--transition);
   }
 
   .musicplayer .metadataa .coverr {

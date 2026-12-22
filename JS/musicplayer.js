@@ -640,7 +640,7 @@ au.addEventListener("loadedmetadata", () => {
 
 const LYRIC_STAGGER = 35;
 const LYRIC_ACCEL = 5;
-const LYRIC_DELAY_MAX = 800;
+const LYRIC_DELAY_MAX = 1200;
 const LYRIC_DURATION = 650;
 const LYRIC_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 const LYRIC_RESUME_MS = 3000;
@@ -649,6 +649,7 @@ const LYRIC_DOTS_DELAY = 4;
 
 let lyricUserScroll = false;
 let lyricResumeTimer;
+let lyricResizeFrame = 0;
 
 function lyricTarget(el) {
     const max = lyrics.scrollHeight - lyrics.clientHeight;
@@ -672,6 +673,30 @@ function updateLyricEdgeSpace() {
     const lastTarget = last.offsetTop - lyrics.clientHeight / 2 + last.offsetHeight / 2;
     const maxScroll = lyrics.scrollHeight - lyrics.clientHeight;
     lyrics.style.paddingBottom = `${Math.max(0, lastTarget - maxScroll)}px`;
+}
+
+function followActiveLyricDuringResize() {
+    if (lyricResizeFrame) cancelAnimationFrame(lyricResizeFrame);
+
+    const follow = () => {
+        const resizing = lyricsSect.getAnimations()
+            .some(animation => animation.transitionProperty === "height");
+
+        if (!resizing) {
+            lyricResizeFrame = 0;
+            return;
+        }
+
+        const item = lyricItems[lastIndex];
+        if (mobileMQ.matches && mobileLyricsSlot.classList.contains("show") && !lyricUserScroll && item) {
+            updateLyricEdgeSpace();
+            lyrics.scrollTop = lyricTarget(item.el);
+        }
+
+        lyricResizeFrame = requestAnimationFrame(follow);
+    };
+
+    lyricResizeFrame = requestAnimationFrame(follow);
 }
 
 function cancelLyricAnimations() {
@@ -735,6 +760,7 @@ function moveLyrics(index, animate = true, change = null) {
 
         const dist = Math.max(i - index, 0);
         const delay = Math.min(LYRIC_STAGGER * dist + LYRIC_ACCEL * dist * dist, LYRIC_DELAY_MAX);
+        const duration = LYRIC_DURATION + Math.min(LYRIC_STAGGER * dist, LYRIC_DELAY_MAX);
 
         const anim = it.el.animate(
             [
@@ -742,7 +768,7 @@ function moveLyrics(index, animate = true, change = null) {
                 { translate: "0 0" }
             ],
             {
-                duration: LYRIC_DURATION,
+                duration,
                 delay: delay,
                 easing: LYRIC_EASING,
                 fill: "backwards"
@@ -1096,6 +1122,7 @@ function loadlirikk(lyricsData){
 
         p.dataset.time = line.time;
         p.dataset.index = index;
+        if (line.voice === "b") p.classList.add("voice-secondary");
 
         const words = buildWords(line, next);
 
@@ -1302,6 +1329,12 @@ lyricsSect.addEventListener("transitionend", (event) => {
     updateLyricEdgeSpace();
     const item = lyricItems[lastIndex];
     if (!lyricUserScroll && item) lyrics.scrollTop = lyricTarget(item.el);
+});
+
+lyricsSect.addEventListener("transitionrun", (event) => {
+    if (event.target === lyricsSect && event.propertyName === "height") {
+        followActiveLyricDuringResize();
+    }
 });
 
 lyricsbtnt.addEventListener("click", () => {
