@@ -3,6 +3,7 @@ if (cs < 0 || cs >= songs.length) cs = 0;
 let currentSong = songs[cs];
 let lastIndex = -1;
 let lyricItems = [];
+let backgroundLyrics = [];
 
 
 function formatTime(sec) {
@@ -62,12 +63,15 @@ function marquee(el, text) {
 
 function renderMarquee() {
     const sub = currentSong.artist + " — " + currentSong.album;
+    const hpPlayer = document.querySelector(".musicplayerr-hp");
 
     marquee(htitle, currentSong.title);
     marquee(hartist, sub);
 
     marquee(title, currentSong.title);
     marquee(artist, sub);
+    marquee(hpPlayer.querySelector("#title"), currentSong.title);
+    marquee(hpPlayer.querySelector("#artist"), sub);
 }
 
 
@@ -405,22 +409,34 @@ async function loadColors(album, song) {
 function lss(){
 
     const song = songs[cs];
+    const hpPlayer = document.querySelector(".musicplayerr-hp");
 
     currentSong = song;
     localStorage.setItem("cs", cs);
 
     const album = getAlbum(song);
+    const coverBackground = `url("${new URL(album.cover, document.baseURI).href}")`;
 
     cover.src = album.cover;
     au.src = song.music;
 
-    musicplayer.style.setProperty(
-    "--cover",
-    `url("${new URL(album.cover, document.baseURI).href}")`
-);
+    musicplayer.style.setProperty("--cover", coverBackground);
+    rightCover.closest(".rightsect").style.setProperty("--cover", coverBackground);
 
     // sinkron ke mini player di home
     hcover.src = album.cover;
+    rightCover.src = album.cover;
+    hpPlayer.querySelector("#cover").src = album.cover;
+
+    const hpAlbumCover = hpPlayer.querySelector("#openfullscreenonalbum");
+    if (!hpAlbumCover.dataset.openPlayerBound) {
+        hpAlbumCover.addEventListener("click", () => openfullscreen.click());
+        hpAlbumCover.dataset.openPlayerBound = "true";
+    }
+
+    if (typeof applyAnimatedCover === "function") {
+        applyAnimatedCover(song);
+    }
 
     // bersihkan lirik lagu sebelumnya
     lyrics.innerHTML = "";
@@ -444,6 +460,8 @@ function lss(){
 
     }
 
+    hpPlayer.querySelector("#ex").innerHTML = ex.innerHTML;
+
     // diukur setelah badge ex terpasang, karena badge ikut mengurangi lebar judul
     renderMarquee();
 
@@ -452,6 +470,9 @@ function lss(){
     pro.style.setProperty("--progress", "0%");
     hpro.value = 0;
     hpro.style.setProperty("--hprogress", "0%");
+    const hpProgress = hpPlayer.querySelector("#progressbar");
+    hpProgress.value = 0;
+    hpProgress.style.setProperty("--progress", "0%");
     minuteplayed.textContent = hminuteplayed.textContent = "0:00";
     minuteleft.textContent = hminuteleft.textContent = "-0:00";
 
@@ -475,14 +496,22 @@ au.addEventListener("timeupdate", () => {
 
 // FAVORITE
 
-[favbtnn, hfavbtnn].forEach(btn => {
-    btn.addEventListener("click", () => {
+const favoriteButtons = [
+    favbtnn,
+    hfavbtnn,
+    document.querySelector(".musicplayerr-hp #favbtnn"),
+];
 
-        const on = !favbtnn.classList.contains("active");
+function setFavoriteState(active) {
+    favoriteButtons.forEach(button => {
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+}
 
-        favbtnn.classList.toggle("active", on);
-        hfavbtnn.classList.toggle("active", on);
-
+favoriteButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        setFavoriteState(!button.classList.contains("active"));
     });
 });
 
@@ -500,6 +529,7 @@ function iconwhenplay() {
 
     ply.innerHTML = pauseIcon;
     homeply.innerHTML = pauseIcon;
+    document.querySelector(".musicplayerr-hp #playy").innerHTML = pauseIcon;
 }
 
 function iconwhenpause() {
@@ -511,6 +541,7 @@ function iconwhenpause() {
 
     ply.innerHTML = playIcon;
     homeply.innerHTML = playIcon;
+    document.querySelector(".musicplayerr-hp #playy").innerHTML = playIcon;
 }
 
 au.addEventListener("play", () => {
@@ -541,7 +572,7 @@ async function togglePlayback() {
     }
 }
 
-[ply, homeply].forEach(btn => {
+[ply, homeply, document.querySelector(".musicplayerr-hp #playy")].forEach(btn => {
     btn.addEventListener("click", togglePlayback);
 });
 
@@ -598,7 +629,7 @@ function nextSong() {
     btn.addEventListener("click", previousSong);
 });
 
-[nextbtn, homenext].forEach(btn => {
+[nextbtn, homenext, document.querySelector(".musicplayerr-hp #nextbtn")].forEach(btn => {
     btn.addEventListener("click", nextSong);
 });
 
@@ -869,28 +900,56 @@ function lyricClock() {
 
 function tickWords() {
 
-    if (!wordActive) return;
-
     const t = lyricClock() - (currentSong.lyricOffset || 0);
 
-    if (au.paused && t === wordLastT) return;
+    if (wordActive && !(au.paused && t === wordLastT)) {
+        wordLastT = t;
 
-    wordLastT = t;
+        wordActive.words.forEach(w => {
+            const p = Math.min(Math.max((t - w.start) / (w.end - w.start), 0), 1);
+            w.el.style.setProperty("--p", p.toFixed(3));
+        });
+    }
 
-    wordActive.words.forEach(w => {
+    backgroundLyrics.forEach(background => {
+        const visible = t >= background.time && t <= background.end;
+        background.el.classList.toggle("visible", visible);
+        background.owner.classList.toggle("bg-active", visible);
 
-        const p = Math.min(Math.max((t - w.start) / (w.end - w.start), 0), 1);
-
-        w.el.style.setProperty("--p", p.toFixed(3));
-
+        background.words.forEach(word => {
+            const progress = Math.min(
+                Math.max((t - word.start) / (word.end - word.start), 0),
+                1
+            );
+            word.el.style.setProperty("--p", progress.toFixed(3));
+        });
     });
 
 }
 
-function wordLoop() {
-    tickWords();
-    requestAnimationFrame(wordLoop);
+let wordFrame = 0;
+let wordFrameTime = 0;
+
+function wordLoop(now = 0) {
+    const shouldRun = !document.hidden && !au.paused &&
+        musicplayer.classList.contains("open") && now - wordFrameTime >= 32;
+
+    if (shouldRun) {
+        tickWords();
+        wordFrameTime = now;
+    }
+
+    wordFrame = requestAnimationFrame(wordLoop);
 }
+
+function restartWordLoop() {
+    if (wordFrame) cancelAnimationFrame(wordFrame);
+    wordFrameTime = 0;
+    wordFrame = requestAnimationFrame(wordLoop);
+}
+
+au.addEventListener("play", restartWordLoop);
+au.addEventListener("pause", restartWordLoop);
 
 wordLoop();
 
@@ -952,13 +1011,11 @@ au.addEventListener("timeupdate", () => {
     const persen =
         (au.currentTime / au.duration) * 100;
 
-    pro.value = persen;
-
-    pro.style.setProperty(
-        "--progress",
-        `${persen}%`
-    );
-    hpro.value = persen;
+    const hpProgress = document.querySelector(".musicplayerr-hp #progressbar");
+    [pro, hpro, hpProgress].forEach(bar => {
+        bar.value = persen;
+        bar.style.setProperty("--progress", `${persen}%`);
+    });
     hpro.style.setProperty(
         "--hprogress",
         `${persen}%`
@@ -1007,13 +1064,17 @@ au.addEventListener("timeupdate", () => {
 
 // PROGRESS BAR
 
-[pro, hpro].forEach(bar => {
+[pro, hpro, document.querySelector(".musicplayerr-hp #progressbar")].forEach(bar => {
     bar.addEventListener("input", () => {
 
         if (!isFinite(au.duration) || isNaN(au.duration)) return;
 
-        au.currentTime =
-            (bar.value / 100) * au.duration;
+        au.currentTime = (bar.value / 100) * au.duration;
+        const persen = (au.currentTime / au.duration) * 100;
+        [pro, hpro, document.querySelector(".musicplayerr-hp #progressbar")].forEach(progress => {
+            progress.value = persen;
+            progress.style.setProperty("--progress", `${persen}%`);
+        });
 
         minuteplayed.textContent =
             formatTime(au.currentTime);
@@ -1057,6 +1118,21 @@ volume2.addEventListener("input", () => {
     speakkker();
 
 });
+volume3.addEventListener("input", () => {
+
+    au.volume = volume3.value / 100;
+
+    volume.value = volume3.value;
+    volume.style.setProperty("--volumee", `${volume3.value}%`);
+
+    volume3.style.setProperty(
+        "--volumee",
+        `${volume3.value}%`
+    );
+
+    speakkker();
+
+});
 
 
 
@@ -1085,6 +1161,7 @@ function speakkker(){
     }
 
     vicon2.innerHTML = svg;
+    vicon3.innerHTML = svg;
 
 }
 
@@ -1097,6 +1174,7 @@ function loadlirikk(lyricsData){
     lyrics.style.paddingTop = "0px";
     lyrics.style.paddingBottom = "0px";
     lyricItems = [];
+    backgroundLyrics = [];
     wordActive = null;
 
     if (!lyricsData || !lyricsData.length) return;
@@ -1139,6 +1217,33 @@ function loadlirikk(lyricsData){
             p.append(span);
 
         });
+
+        if (line.bg?.text && Number.isFinite(line.bg.time)) {
+            p.classList.add("has-background");
+
+            const background = document.createElement("span");
+            background.className = "lyric-background";
+
+            const backgroundWords = buildWords(line.bg, null);
+            backgroundWords.forEach((word, wordIndex) => {
+                if (wordIndex) background.append(" ");
+
+                const span = document.createElement("span");
+                span.className = "w";
+                span.textContent = word.text;
+                word.el = span;
+                background.append(span);
+            });
+
+            p.append(background);
+            backgroundLyrics.push({
+                el: background,
+                owner: p,
+                time: line.bg.time,
+                end: line.bg.end ?? line.bg.time + 4,
+                words: backgroundWords
+            });
+        }
 
         p.addEventListener("click", () => {
             resumeLyricFollow();
@@ -1253,7 +1358,9 @@ function moveLyricsToCurrentLayout() {
 
 function transitionMobileMetadata(change) {
     const metadata = document.querySelector("#musicplayer .metadataa");
-    const elements = [metadata.querySelector(".coverr"), metadata.querySelector(".minfo")];
+    const img = metadata.querySelector("img.coverr");
+    const covers = metadata.querySelectorAll(".coverr");
+    const info = metadata.querySelector(".minfo");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (!mobileMQ.matches || !musicplayer.classList.contains("open") || reduceMotion) {
@@ -1261,32 +1368,60 @@ function transitionMobileMetadata(change) {
         return;
     }
 
-    elements.forEach(element => {
-        element.getAnimations().forEach(animation => animation.cancel());
-    });
-    const before = elements.map(element => element.getBoundingClientRect());
+    // ukur dulu sebelum animasi lama dibatalin, biar mulus kalo di-spam
+    const first = img.getBoundingClientRect();
+    const firstRadius = getComputedStyle(img).borderRadius;
+    const firstInfo = info.getBoundingClientRect();
+
+    [...covers, info].forEach(el => el.getAnimations()
+        .filter(a => a.id === "cover-move")
+        .forEach(a => a.cancel()));
+
     change();
 
-    const easing = getComputedStyle(metadata).getPropertyValue("--transition").trim() || "linear";
-    elements.forEach((element, index) => {
-        const first = before[index];
-        const last = element.getBoundingClientRect();
-        if (!first.width || !first.height || !last.width || !last.height) return;
-        const scale = element.matches(".coverr")
-            ? ` scale(${first.width / last.width}, ${first.height / last.height})`
-            : "";
+    const last = img.getBoundingClientRect();
+    const box = img.parentElement.getBoundingClientRect();
+    const lastRadius = getComputedStyle(img).borderRadius;
+    const lastInfo = info.getBoundingClientRect();
+    const shrinking = last.width < first.width;
 
-        element.animate(
-            [
-                {
-                    transformOrigin: "top left",
-                    transform: `translate(${first.left - last.left}px, ${first.top - last.top}px)${scale}`,
-                },
-                { transformOrigin: "top left", transform: "none" },
-            ],
-            { duration: 300, easing }
-        );
+    const options = {
+        duration: 450,
+        easing: getComputedStyle(metadata).getPropertyValue("--transition").trim() || "ease",
+    };
+
+    const frame = (rect, radius, maskHeight) => ({
+        left: `${rect.left - box.left}px`,
+        top: `${rect.top - box.top}px`,
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+        maxWidth: "none",
+        transform: "none",
+        borderRadius: radius,
+        zIndex: -1,
+        maskImage: "linear-gradient(to bottom, #000 calc(100% - 160px), transparent)",
+        maskRepeat: "no-repeat",
+        maskSize: `100% ${maskHeight}`,
     });
+
+    // fade bawah ilang/muncul pelan-pelan, bukan langsung
+    covers.forEach(el => {
+        el.animate(
+            [
+                frame(first, firstRadius, shrinking ? "100%" : "500%"),
+                frame(last, lastRadius, shrinking ? "500%" : "100%"),
+            ],
+            options
+        ).id = "cover-move";
+    });
+
+    info.animate(
+        [
+            { transform: `translate(${firstInfo.left - lastInfo.left}px, ${firstInfo.top - lastInfo.top}px)` },
+            { transform: "none" },
+        ],
+        options
+    ).id = "cover-move";
 }
 
 function setLyricsView(show) {

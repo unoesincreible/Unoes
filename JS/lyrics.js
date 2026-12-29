@@ -18,8 +18,12 @@ async function getLyrics(song, duration) {
             const lines = await source(song, duration);
 
             if (lines && lines.length) {
-                lyricsLog("dipakai:", source.name, lines.length, "baris");
-                return lines;
+                const filteredLines = lines.filter(line =>
+                    !/^(?:lyrics by|composed by)\s*[:：]/i.test(line.text.trim())
+                );
+
+                lyricsLog("dipakai:", source.name, filteredLines.length, "baris");
+                if (filteredLines.length) return filteredLines;
             }
 
             lyricsLog("kosong:", source.name);
@@ -208,7 +212,7 @@ async function getFromLrcRed(song) {
         if (!Array.isArray(lines)) return [];
 
         return lines.map(line => {
-            const words = (line.words || [])
+            const parseWords = groups => (groups || [])
                 .map(group => {
                     const parts = Array.isArray(group) ? group : [group];
 
@@ -229,6 +233,14 @@ async function getFromLrcRed(song) {
                     Number.isFinite(word.time)
                 );
 
+            const words = parseWords(line.words);
+            const bgEnd = Number(line.bg?.end);
+            const bg = line.bg && {
+                time: Number(line.bg.begin),
+                end: Number.isFinite(bgEnd) ? bgEnd : undefined,
+                text: line.bg.text,
+                words: parseWords(line.bg.words)
+            };
             const begin = Number(line.begin);
             const finish = Number(line.end);
 
@@ -237,7 +249,8 @@ async function getFromLrcRed(song) {
                 end: Number.isFinite(finish) ? finish : undefined,
                 voice: line.voice,
                 text: line.text,
-                words: words.length ? words : undefined
+                words: words.length ? words : undefined,
+                bg: bg && Number.isFinite(bg.time) && bg.text ? bg : undefined
             };
         }).filter(line =>
             Number.isFinite(line.time) && line.text

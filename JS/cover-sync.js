@@ -119,10 +119,10 @@ async function resolveMissingCover(album, cache) {
 
     cover.src = remoteCover;
     hcover.src = remoteCover;
-    musicplayer.style.setProperty(
-        "--cover",
-        `url("${new URL(remoteCover, document.baseURI).href}")`
-    );
+    rightCover.src = remoteCover;
+    const coverBackground = `url("${new URL(remoteCover, document.baseURI).href}")`;
+    musicplayer.style.setProperty("--cover", coverBackground);
+    rightCover.closest(".rightsect").style.setProperty("--cover", coverBackground);
     loadColors(album, currentSong);
     updateMediaSession(currentSong);
 }

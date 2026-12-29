@@ -41,6 +41,7 @@
   position: absolute;
   inset: -20%;
   z-index: -1;
+  contain: strict;
   filter: blur(var(--bgblur, 0px)) brightness(0.8) saturate(0.75) contrast(1.2);
   transition: filter 1s ease;
   background: var(--cover) center/cover no-repeat;
@@ -57,6 +58,7 @@
 .musicplayer .blob {
   position: absolute;
   top: 0;
+  contain: layout paint;
   left: 0;
   width: 45vw;
   height: 45vw;
@@ -171,12 +173,42 @@
   width: 100%;
   border-radius: 8px;
   box-shadow: 10px 10px 20px #00000020;
-  outline: 1.5px solid #ffffff2a;
-  outline-offset: -1.5px;
+  border-top: #ffffff30 1px solid;
+  border-bottom: #ffffff30 1px solid;
+}
+
+.musicplayer .animated-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 450ms var(--transition);
+}
+
+.musicplayer .animated-cover[hidden] {
+  display: none !important;
+}
+
+.musicplayer #cover {
+  transition: opacity 450ms var(--transition);
+}
+
+.musicplayer .animated-cover.active {
+  opacity: 1;
+}
+
+.musicplayer .animated-cover.active + #cover {
+  opacity: 0;
+  transition: opacity 450ms var(--transition);
 }
 
 .musicplayer .metadataa,
 .musicplayer .metadataa > div:has(> .coverr) {
+  position: relative;
   width: 100%;
   transition: .3s all var(--transition);
 }
@@ -298,7 +330,8 @@
 
 .musicplayer .probar,
 .musicplayer #volume,
-.musicplayer #volume2 {
+.musicplayer #volume2,
+.musicplayer #volume3 {
   --volumee: 0%;
   appearance: none;
   width: 100%;
@@ -325,13 +358,15 @@
 
 .musicplayer .probar:hover,
 .musicplayer #volume:hover,
-.musicplayer #volume2:hover {
+.musicplayer #volume2:hover,
+.musicplayer #volume3:hover {
   height: 8px;
   transition: 0.2s all;
 }
 
 .musicplayer #volume,
-.musicplayer #volume2 {
+.musicplayer #volume2,
+.musicplayer #volume3 {
   --volumee: 100%;
 }
 
@@ -341,7 +376,8 @@
 
 .musicplayer .probar::-webkit-slider-thumb,
 .musicplayer #volume::-webkit-slider-thumb,
-.musicplayer #volume2::-webkit-slider-thumb {
+.musicplayer #volume2::-webkit-slider-thumb,
+.musicplayer #volume3::-webkit-slider-thumb {
   appearance: none;
   width: 12px;
   height: 12px;
@@ -498,13 +534,15 @@
   width: 7.5%;
 }
 
-.musicplayer .volumeicon2 {
+.musicplayer .volumeicon2,
+.musicplayer .volumeicon3 {
   display: flex;
   width: 10.5%;
 }
 
 .musicplayer .volumeicon svg,
-.musicplayer .volumeicon2 svg {
+.musicplayer .volumeicon2 svg,
+.musicplayer .volumeicon3 svg {
   fill: #fff;
 }
 
@@ -570,6 +608,49 @@
   transition:
     transform 0.5s cubic-bezier(0.61, 0.01, 0.4, 1),
     opacity 0.5s ease;
+}
+
+.musicplayer #lyrics p.has-background {
+  position: relative;
+  padding-bottom: 0;
+  transition:
+    transform 0.5s cubic-bezier(0.61, 0.01, 0.4, 1),
+    opacity 0.5s ease,
+    padding-bottom 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.musicplayer #lyrics p.has-background.bg-active {
+  padding-bottom: 1.2em;
+}
+
+.musicplayer #lyrics .lyric-background {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  color: #ffffffa6;
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(14px) scale(0.97);
+  transform-origin: left center;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    filter 0.3s ease,
+    transform 0.3s cubic-bezier(0.61, 0.01, 0.4, 1);
+}
+
+.musicplayer #lyrics .lyric-background.visible {
+  opacity: 0.72;
+  filter: blur(0);
+  transform: translateY(7px) scale(1);
+  transition:
+    opacity 0.7s ease 0.15s,
+    filter 0.7s ease 0.15s,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 
 .musicplayer #lyrics p.voice-secondary {
@@ -967,6 +1048,7 @@
     top: 0;
     left: 50%;
     width: 100%;
+    height: 100%;
     transform: translate(-50%, 0);
     z-index: -1;
     -webkit-mask-image: var(--mask);
@@ -978,8 +1060,12 @@
   }
 
   .musicplayer .coverr {
+    position: absolute;
+    top: 0;
+    left: 50%;
     width: 100%;
-    height: auto;
+    height: 100%;
+    transform: translate(-50%, 0);
     border-radius: 0;
     outline: none;
   }
@@ -1011,6 +1097,16 @@
     z-index: auto;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+
+  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .animated-cover {
+    opacity: 0;
+    transition: opacity 450ms var(--transition);
+  }
+
+  .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) #cover {
+    opacity: 1;
+    transition: opacity 450ms var(--transition);
   }
 
   .musicplayer .metadataa:has(+ .mobile-lyrics-slot.show) .title,
@@ -1199,5 +1295,24 @@
 
   .musicplayer .closemp-hp {
     display: flex;
+  }
+
+    /* cover full layar (cuma pas lirik ketutup) */
+  .musicplayer .metadataa:not(:has(+ .mobile-lyrics-slot.show)) {
+    position: static;
+  }
+
+  .musicplayer .metadataa:not(:has(+ .mobile-lyrics-slot.show)) > div:has(> .coverr) {
+    height: 55%;
+  }
+
+  .musicplayer .metadataa .coverr {
+    object-fit: cover;
+  }
+
+    /* transisi cover diurus JS */
+  .musicplayer .metadataa,
+  .musicplayer .metadataa > div:has(> .coverr) {
+    transition: none;
   }
 }

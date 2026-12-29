@@ -10,7 +10,7 @@
   --mainfonttitle: "Bricolage Grotesque", sans-serif;
 
   --transition: cubic-bezier(0.61, 0.01, 0.4, 1);
-  --transitionin: cubic-bezier(0.00, 0.86, 0.42, 1.00);
+  --transitionin: cubic-bezier(0, 0.86, 0.42, 1);
 }
 
 * {
@@ -101,8 +101,7 @@ body {
   padding: 10px;
 
   background-color: #ffffff05;
-  border: 1px solid #e0e0e013;
-  border-left: 0;
+  border-right: 1px solid #e0e0e013;
 
   transition: all 0.3s var(--transition);
 }
@@ -238,18 +237,21 @@ body {
 
 /* MUSICPLAYER */
 .home .musicplayerr {
+  gap: 40px !important  ;
   display: flex;
   align-items: center;
   justify-content: center;
-  left: 300px;
   position: fixed;
   padding: 8px;
   bottom: 10px;
-  background: #ffffff13;
+  left: 50%;
+  transform: translate(-50%, 0);
+  background: #ffffff20;
   border-radius: 14px;
   border-top: 1.5px solid #ffffff30;
   border-bottom: 1.5px solid #ffffff30;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(20px) brightness(0.4);
+  z-index: 1000;
 }
 
 .home .musicplayerr svg {
@@ -354,9 +356,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
   border-radius: 100%;
-  background: #ffffff1a;
   padding: 4px;
   flex-shrink: 0;
   cursor: pointer;
@@ -385,8 +385,6 @@ body {
   justify-content: center;
   gap: 6px;
 }
-
-
 
 /* MP */
 
@@ -456,7 +454,6 @@ body {
   fill: var(--colorwhite);
 }
 
-
 .home .progresssect {
   width: 100%;
   padding: 4px;
@@ -479,7 +476,6 @@ body {
   position: absolute;
   top: 12px;
 }
-
 
 .home .cmp-progressbar .probar {
   --progress: 0%;
@@ -508,8 +504,8 @@ body {
 
 .home .cmp-progressbar span {
   font-weight: 600;
-  opacity: .7;
-  transition: .3s ease;
+  opacity: 0.7;
+  transition: 0.3s ease;
   font-size: 10px;
   color: #ffffffc9;
 }
@@ -526,4 +522,330 @@ body {
 
 .home .cmp-progressbar .probar:hover {
   padding: 4px;
+}
+
+/* volume  */
+.home .musicplayerr button {
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+.home .musicplayerr .volumesect2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  padding: 5px;
+  border-radius: 999px;
+}
+.home .musicplayerr .volumeicon3 {
+  display: flex;
+  flex: 0 0 1;
+}
+.home .musicplayerr .volumeicon3 svg {
+  opacity: 0.8 !important;
+  fill: #fff;
+  height: 16px;
+  width: 16px;
+}
+.home .musicplayerr #volume3 {
+  --volumee: 0%;
+  appearance: none;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 4px;
+  border-radius: 10px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    #ffffffc8 var(--volumee),
+    #ffffff5b var(--volumee)
+  );
+  transition: 0.15s all;
+  border-top: 1px solid #ffffff47;
+}
+
+.home .musicplayerr #volume3:hover {
+  height: 8px;
+  transition: 0.2s all;
+}
+
+.home .musicplayerr .volumeicon3 {
+  transition: 0.2s ease;
+}
+
+.home .musicplayerr:has(#volume3:hover) .volumeicon3 {
+  filter: blur(2px);
+  transition: 0.2s ease;
+}
+
+.home .musicplayerr #volume3 {
+  --volumee: 100%;
+}
+
+.home .musicplayerr #volume3 {
+  z-index: 50;
+}
+
+.home .musicplayerr #volume3::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #ffffffc8;
+  opacity: 0;
+  border-radius: 100%;
+  transition: 0.15s all;
+}
+
+.home .musicplayerr .morebutton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100%;
+}
+
+.home .musicplayerr .morebutton svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--colorwhite);
+  stroke-width: 2;
+  opacity: 0.5;
+  transition: 0.2s ease;
+}
+
+.home .musicplayerr .morebutton svg:hover {
+  transition: 0.2s ease;
+  opacity: 1;
+}
+
+.home .morebutton .lyricsbtntogglee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.home .morebutton .lyricsbtntogglee svg circle {
+  fill: var(--colorwhite);
+  stroke: none;
+}
+
+.home .rightsect {
+  position: fixed;
+  margin: 60px 10px 0 10px;
+  bottom: 0;
+  right: 0;
+  z-index: 999;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  width: 320px;
+  height: calc(100% - 60px);
+
+  background-color: #ffffff05;
+  border-top: 1px solid #ffffff93 !important;
+  border: 1px solid #e0e0e013;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+  isolation: isolate;
+
+  transition: all 0.3s var(--transition);
+}
+
+.home .rightsect::before {
+  position: absolute;
+  z-index: 0;
+  inset: -12px;
+  filter: blur(32px) brightness(0.4);
+  content: "";
+  pointer-events: none;
+}
+
+.home .rightsect > * {
+  position: relative;
+  z-index: 1;
+}
+
+.home .metadatasectside {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.home .metadatasectside img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  --fade: 160px;
+  --mask: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--fade)),
+    rgb(0 0 0 / 0.957) calc(100% - var(--fade) * 0.875),
+    rgb(0 0 0 / 0.844) calc(100% - var(--fade) * 0.75),
+    rgb(0 0 0 / 0.684) calc(100% - var(--fade) * 0.625),
+    rgb(0 0 0 / 0.5) calc(100% - var(--fade) * 0.5),
+    rgb(0 0 0 / 0.316) calc(100% - var(--fade) * 0.375),
+    rgb(0 0 0 / 0.156) calc(100% - var(--fade) * 0.25),
+    rgb(0 0 0 / 0.043) calc(100% - var(--fade) * 0.125),
+    transparent 100%
+  );
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  transform: translate(-50%, 0);
+  z-index: -1;
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.home .musicplayerr-hp {
+  gap: 16px !important;
+  width: calc(100% - 20px);
+  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  padding: 8px;
+  bottom: 10px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  background: #ffffff20;
+  border-radius: 14px;
+  border-top: 1.5px solid #ffffff30;
+  border-bottom: 1.5px solid #ffffff30;
+  backdrop-filter: blur(20px) brightness(0.4);
+  z-index: 1000;
+}
+
+.home .musicplayerr-hp .metadatamp {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding-left: 7px;
+  position: relative;
+}
+
+.home .musicplayerr-hp button {
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.home .musicplayerr-hp .controlerr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: 0.2s ease;
+}
+
+.home .musicplayerr-hp .controlerr button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home .musicplayerr-hp .controlerr button svg {
+  width: 36px;
+  height: 36px;
+  fill: var(--colorwhite);
+  stroke: none;
+  opacity: 0.8;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.home .musicplayerr-hp .controlerr button svg:hover {
+  opacity: 1;
+}
+
+.home .musicplayerr-hp .mdmp-songtitle {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--colorwhite);
+  gap: 4px;
+}
+.home .musicplayerr-hp .mdmp-songtitle svg {
+  width: 12px;
+  height: 12px;
+}
+.home .musicplayerr-hp #artist {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff8a;
+}
+
+.home .musicplayerr-hp .faviconsvg {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100%;
+  padding: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin-left: 8px;
+  border-top: 1px solid #ffffff47;
+  border-bottom: 1px solid #ffffff47;
+}
+
+.home .musicplayerr-hp .faviconsvg path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+
+.home .musicplayerr-hp .faviconsvg.active {
+  background: #b6b6b6;
+}
+
+.home .musicplayerr-hp .faviconsvg.active path {
+  fill: #00000062;
+  stroke: #00000062;
+  stroke-width: 1.6;
+}
+
+.home .musicplayerr-hp .mdmp-songta {
+  margin-left: 2px;
+}
+
+@media (max-width: 480px) {
+  .home .musicplayerr {
+    display: none;
+  }
+
+  .home .musicplayerr-hp {
+    display: flex;
+  }
+
+  .home .musicplayerr-hp .controlerr {
+    display: flex;
+  }
 }
